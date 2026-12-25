@@ -13,7 +13,7 @@ const SEC = process.env.SESSION_SECRET || PW;
 
 // VPS mode: a normal Redis server on the same machine (set REDIS_URL). Without it, the Upstash REST API is used as before.
 let RC = null;
-if (process.env.REDIS_URL) { const Redis = require("ioredis"); RC = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 3 }); RC.on("error", (e) => console.error("redis:", e.message)); }
+if (process.env.REDIS_URL && !process.env.VERCEL) { try { const Redis = require("ioredis"); RC = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 3 }); RC.on("error", (e) => console.error("redis:", e.message)); } catch (e) { console.error("redis:", e.message); RC = null; } }
 async function db(cmd) {
   if (RC) return await RC.call(String(cmd[0]), ...cmd.slice(1).map(String));
   const r = await fetch(U, { method: "POST", headers: { Authorization: "Bearer " + T }, body: JSON.stringify(cmd) });
